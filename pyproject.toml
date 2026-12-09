@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ovos-home-plugin-homey"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "Homey Pro as a brand of ovos-PHAL-plugin-home: Homey's devices and zones in the one home, over Homey Pro's local Web API with an API key, all in the house. Made for Emkay."
 readme = "README.md"
 license = {text = "Apache-2.0"}

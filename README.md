@@ -1,4 +1,4 @@
-# <img src='icon.png' card_color='#00B8E0' width='50' height='50' style='vertical-align:bottom'/> ovos-home-plugin-homey
+# <img src='https://raw.githubusercontent.com/emkay-voice/ovos-home-plugin-homey/main/icon.png' card_color='#00B8E0' width='50' height='50' style='vertical-align:bottom'/> ovos-home-plugin-homey
 
 [Homey Pro](https://homey.app) as one brand of the one home for OpenVoiceOS, [ovos-PHAL-plugin-home](https://github.com/emkay-voice/ovos-PHAL-plugin-home): Homey's lights, sockets, blinds, thermostats and sensors, with Homey's zones as rooms.
 
