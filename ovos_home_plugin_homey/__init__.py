@@ -18,6 +18,10 @@ from typing import Any, Callable, Optional
 from urllib.parse import quote, urlparse
 
 from ovos_phal_plugin_home import BrandError, BrandHome, Device, HomeBrand, Result, Room
+try:
+    from ovos_phal_plugin_home import Person
+except ImportError:          # a home older than 0.2.9 knows no people
+    Person = None
 from ovos_utils.log import LOG
 
 #: Homey device classes that open the house – never part of the home
@@ -138,6 +142,14 @@ def device_state(dev: dict) -> dict:
     return out
 
 
+def people_of(users: dict) -> list:
+    out = []
+    for uid, u in (users or {}).items():
+        if isinstance(u, dict) and u.get("name") and isinstance(u.get("present"), bool):
+            out.append(Person(str(u.get("id") or uid), u["name"], u["present"]))
+    return out
+
+
 def build_home(devices: dict, zones: dict) -> BrandHome:
     rooms: dict[str, Room] = {}
     out = []
@@ -207,6 +219,10 @@ class Homey:
     async def zones(self) -> dict:
         return await self._request("GET", "zones/zone/") or {}
 
+    async def users(self) -> dict:
+        """Homey's users, with whether each is home (its own presence)."""
+        return await self._request("GET", "users/user/") or {}
+
     async def set(self, device_id: str, capability: str, value: Any, duration_ms: Optional[int] = None) -> None:
         body: dict[str, Any] = {"value": value}
         if duration_ms:
@@ -275,6 +291,10 @@ class HomeyBrand(HomeBrand):
             if known is not None and ids != known:
                 self.home_changed()
             known = ids
+            if Person is not None and self.home.people:
+                present = [p.home for p in await self._people()]
+                if present != [p.home for p in self.home.people]:
+                    self.home_changed()            # someone came home or left
             self.compare(devices)
 
     # ---- the home -------------------------------------------------------------
@@ -284,7 +304,18 @@ class HomeyBrand(HomeBrand):
             raise BrandError("unavailable", "not connected to Homey")
         self.zones = await self.homey.zones()
         self.home = build_home(await self.homey.devices(), self.zones)
+        if Person is not None:
+            self.home.people = await self._people()
         return self.home
+
+    async def _people(self) -> list:
+        """Homey's users, home or away – never where. A key without the users' scope gives none."""
+        try:
+            users = await self.homey.users()
+        except Exception as e:  # noqa: BLE001 - people are a nicety
+            LOG.info(f"homey brand: no users ({e})")
+            return []
+        return people_of(users)
 
     def _device(self, did: str) -> Optional[Device]:
         return next((d for d in self.home.devices if d.id == did), None)

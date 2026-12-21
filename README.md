@@ -25,6 +25,7 @@ The key is kept in the house, never in `mycroft.conf`.
 | `measure_*`, `meter_power` | temperature, humidity, light, power, energy, CO2, PM2.5, battery |
 | `alarm_contact`, `alarm_motion`, `alarm_water`, `alarm_smoke` | open/closed, movement, leak, smoke – with events |
 | available | when a device goes away and comes back |
+| users | the people, home or away (Homey's own presence) – never where. Needs an API key that may read users |
 
 **Never:** locks, garage doors and alarm systems, and any device with a lock in it. Opening the house by voice is left to Homey itself.
 
