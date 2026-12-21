@@ -55,6 +55,10 @@ class FakeHomey:
     async def zones(self):
         return ZONES
 
+    async def users(self):
+        return {"u1": {"id": "u1", "name": "Mor", "present": True}, "u2": {"id": "u2", "name": "Far", "present": False},
+                "u3": {"id": "u3", "name": "Gæst"}}
+
     async def set(self, did, cap, v, duration_ms=None):
         self.sent.append((did, cap, v, duration_ms))
 
@@ -168,3 +172,10 @@ def test_changes_are_found(home):
     assert wait(lambda: bus.last("ovos.home.event").data["type"] == "device.unavailable")
     brand.homey.devs["d1"]["capabilitiesObj"]["onoff"]["value"] = False
     assert wait(lambda: ask(bus, "ovos.home.device.get", {"id": "homey:d1"})["device"]["state"]["on"] is False)
+
+
+def test_homey_s_users_are_people_home_or_away():
+    from ovos_home_plugin_homey import people_of
+    people = people_of({"u1": {"id": "u1", "name": "Mor", "present": True}, "u2": {"name": "Far", "present": False},
+                        "u3": {"name": "Gæst"}})
+    assert [(p.name, p.home) for p in people] == [("Mor", True), ("Far", False)]
