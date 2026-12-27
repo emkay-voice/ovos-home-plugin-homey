@@ -11,7 +11,39 @@ Made for [Emkay](https://emkay.ai), and works on any OVOS with the home plugin.
 1. In the Homey app: **Settings → API Keys → New API Key**, with the rights to see and control devices and zones.
 2. On the control panel's page **Home**, in the form **Connect a brand**: choose Homey Pro, fill in Homey's address (`192.168.1.100`) and the API key as the key.
 
-The key is kept in the house, never in `mycroft.conf`.
+The key is then kept in the house, not in `mycroft.conf`.
+
+## Without the control panel
+
+The settings are in `~/.config/mycroft/mycroft.conf`, under `PHAL` → `ovos-PHAL-plugin-home` → `brands` → `homey`:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `host` | not set | Homey's address |
+| `api_key` | not set | The API key from the Homey app |
+| `poll` | `3` | Seconds between asking Homey what changed |
+| `enabled` | `true` | The brand itself. `false` turns it off |
+
+For example, a Homey Pro:
+
+```json
+{
+  "PHAL": {
+    "ovos-PHAL-plugin-home": {
+      "brands": {
+        "homey": {
+          "host": "192.168.1.100",
+          "api_key": "YOUR-API-KEY"
+        }
+      }
+    }
+  }
+}
+```
+
+If `mycroft.conf` already has a `PHAL` part, put this inside it. Restart OpenVoiceOS afterwards.
+
+What is in the file wins over what was filled in on the page.
 
 ## What comes along
 
